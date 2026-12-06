@@ -3,6 +3,8 @@
     <!-- 交互版的 3D 场景仍然只挂载 canvas，控制面板继续使用普通 DOM。 -->
     <div ref="sceneHostRef" class="interactive-canvas"></div>
 
+    <Loading v-if="isModelLoading" full text="Loading..." color="#fb7185" />
+
     <section class="hero-copy" aria-label="车型信息">
       <p>{{ modelKicker }}</p>
       <h1>Chevrolet Corvette C8</h1>
@@ -140,6 +142,7 @@ const corvetteModelUrl = new URL('./models/chevrolet-corvette-c8.glb', import.me
 const sceneHostRef = ref<HTMLDivElement | null>(null)
 const activePaint = ref('corvette-red')
 const modelNote = ref('')
+const isModelLoading = ref(true)
 const modelKicker = 'Animated Sports Car Configurator'
 
 const initialCameraPosition = new THREE.Vector3(2.15, 0.55, 4.85)
@@ -574,8 +577,10 @@ const loadCarModel = async () => {
     scene.add(carGroup)
 
     updateLights()
+    isModelLoading.value = false
   } catch (error) {
     modelNote.value = '模型加载失败，请检查模型文件路径。'
+    isModelLoading.value = false
     console.error('Failed to load car model:', error)
   }
 }

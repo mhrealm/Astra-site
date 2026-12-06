@@ -4,8 +4,8 @@
   role="img"
   aria-labelledby="title desc"
 >
-  <title id="title">Vue + Three.js 实现 3D 汽车交互展示 缩略图</title>
-  <desc id="desc">根据文章标题 Vue + Three.js 实现 3D 汽车交互展示 生成的博客缩略图。</desc>
+  <title id="title">Three.js 实现 3D 汽车交互2.0版本 缩略图</title>
+  <desc id="desc">根据文章标题 Three.js 实现 3D 汽车交互2.0版本 生成的博客缩略图。</desc>
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0%" stop-color="#fff1f2" />
@@ -106,8 +106,8 @@
       opacity="0.46"
     />
   </g>
-  <text class="title-line" x="48" y="168">Vue + Three.js 实</text>
-  <text class="title-line" x="48" y="222">现 3D 汽车交互展示</text>
+  <text class="title-line" x="48" y="168">Three.js 实现 3D 汽</text>
+  <text class="title-line" x="48" y="222">车交互2.0版本</text>
   <text class="desc-line" x="50" y="340">上一篇基础版已经完成了模型加载、展</text>
   <text class="desc-line" x="50" y="364">台、灯光、环境反射和车漆切换。</text>
   <text class="slug" x="50" y="414">animation / car-interactive</text>

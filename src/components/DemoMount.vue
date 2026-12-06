@@ -6,12 +6,17 @@
 </template>
 
 <script lang="ts" setup>
-import { markRaw, onMounted, shallowRef } from 'vue'
+import { getCurrentInstance, markRaw, onMounted, shallowRef } from 'vue'
 import type { Component } from 'vue'
+import Loading from './Loading.vue'
 
 const props = defineProps<{
   componentPath: string
 }>()
+
+// 每个 demo 是独立的 Vue island，没有统一的 createApp 入口。
+// 在这里拿到当前 app 上下文注册全局组件，之后任意 demo 都能直接用 <Loading />。
+getCurrentInstance()?.appContext.app.component('Loading', Loading)
 
 const loaders = import.meta.glob('../blog/**/*.vue') as Record<
   string,

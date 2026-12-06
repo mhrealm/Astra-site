@@ -1,5 +1,5 @@
 ---
-title: 'Vue + Three.js 实现 3D 汽车交互展示'
+title: 'Three.js 实现 3D 汽车交互2.0版本'
 description: '在基础版 3D 汽车展示之上，继续增加车门、前备箱、后备箱、车轮、灯光和内饰视角交互。'
 pubDate: '2026-04-16'
 category: 'Animation'
