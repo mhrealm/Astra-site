@@ -22,6 +22,7 @@ export const blogCategories = [
   { slug: 'animation', name: 'Animation' },
   { slug: 'classic-replica', name: '经典复刻' },
   { slug: 'engineering', name: '工程化' },
+  { slug: 'css', name: 'CSS' },
   { slug: 'uncategorized', name: '未分类' },
 ] satisfies CategoryDefinition[]
 
