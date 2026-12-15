@@ -148,6 +148,14 @@ const files = await Promise.all(
         width: min(1120px, calc(100% - 32px));
       }
 
+      .source-header-inner :global(> .header-menu) {
+        flex: 0 0 auto;
+      }
+
+      .source-header-inner :global(.header-menu-list) {
+        flex-wrap: nowrap;
+      }
+
       .file-tabs {
         display: flex;
         flex: 1 1 auto;
