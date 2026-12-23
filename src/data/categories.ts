@@ -20,9 +20,11 @@ export const blogCategories = [
   { slug: 'vue', name: 'Vue' },
   { slug: 'interaction', name: '交互组件' },
   { slug: 'animation', name: 'Animation' },
+  { slug: 'canvas', name: 'Canvas' },
   { slug: 'classic-replica', name: '经典复刻' },
   { slug: 'engineering', name: '工程化' },
   { slug: 'css', name: 'CSS' },
+  { slug: 'thoughts', name: '思考' },
   { slug: 'uncategorized', name: '未分类' },
 ] satisfies CategoryDefinition[]
 

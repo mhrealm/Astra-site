@@ -2,8 +2,8 @@
 title: '混合模式'
 description: '演示 CSS mix-blend-mode 的视觉叠加效果。'
 pubDate: '2020-12-22'
-category: '交互组件'
-categorySlug: 'interaction'
+category: 'CSS'
+categorySlug: 'css'
 tags: ['混合模式']
 difficulty: 2
 source: 'vue-practice/src/views/css-effects/blend-mode/index.vue'

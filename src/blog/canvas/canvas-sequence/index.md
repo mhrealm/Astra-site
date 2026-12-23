@@ -2,8 +2,8 @@
 title: '如何用 Canvas + GSAP 实现滚动序列帧动画？'
 description: '在很多产品官网中，经常能看到一种非常丝滑的滚动动画：用户向下滚动时，画面里的产品像视频一样旋转、展开、变化，但它并不一定是一个真正的视频。'
 pubDate: '2024-06-18'
-category: 'Animation'
-categorySlug: 'animation'
+category: 'Canvas'
+categorySlug: 'canvas'
 tags: ['Canvas']
 difficulty: 4
 source: 'vue-practice/src/views/canvas/canvas-sequence/index.md'
