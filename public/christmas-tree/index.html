@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>极光圣诞 · 手势粒子圣诞树</title>
+    <script type="module" crossorigin src="./assets/index-Mqb13E3t.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-ml-g1spp.css">
+  </head>
+  <body>
+    <div id="app"></div>
+
+    <!-- 欢迎引导层 -->
+    <div id="welcome" class="welcome">
+      <div class="welcome-card">
+        <div class="welcome-badge">❄️ 2026 · MERRY CHRISTMAS</div>
+        <h1>极光圣诞树</h1>
+        <p class="welcome-sub">张开手掌，让整棵树为你绽放成星云</p>
+        <div class="welcome-gestures">
+          <div><span>✊</span>握拳 · 聚合</div>
+          <div><span>🖐️</span>张手 · 绽放</div>
+          <div><span>👌</span>OK捏合 · 抓照片</div>
+          <div><span>🫰</span>比心 · 爱心雨</div>
+          <div><span>☝️</span>食指 · 换配色</div>
+          <div><span>✌️</span>剪刀 · 大雪纷飞</div>
+        </div>
+        <div class="welcome-actions">
+          <button id="btn-start-cam" class="btn-primary">✨ 开启摄像头 · 手势唤醒</button>
+          <button id="btn-start-mouse" class="btn-ghost">🖱️ 先用鼠标 / 触屏体验</button>
+        </div>
+        <p class="privacy-note">🔒 摄像头画面仅在你的浏览器本地实时分析，不会上传任何服务器</p>
+        <div id="welcome-status" class="welcome-status"></div>
+      </div>
+    </div>
+
+    <!-- 顶部标题与手势说明 -->
+    <header id="hud-top" class="hud-top ui-layer">
+      <div class="brand">
+        <div class="brand-title">AURORA <span>CHRISTMAS</span></div>
+        <div class="brand-sub" id="theme-label">冰蓝 × 极光粉</div>
+      </div>
+      <div id="gesture-card" class="gesture-card">
+        <div class="gesture-row"><b>✊</b> 握拳聚合 <i>·</i> <b>🖐️</b> 张开绽放</div>
+        <div class="gesture-row"><b>👋</b> 张手移动旋转视角</div>
+        <div class="gesture-row"><b>👌</b> OK手势抓照片，松开放回</div>
+        <div class="gesture-row"><b>🫰</b> 比心下爱心雨</div>
+        <div class="gesture-row"><b>☝️</b> 换配色 <i>·</i> <b>✌️</b> 大雪开关</div>
+      </div>
+    </header>
+
+    <!-- 右上角小工具 -->
+    <div class="hud-tr ui-layer">
+      <button id="btn-cam" class="icon-btn" title="开启/关闭手势控制">📷 开启手势</button>
+      <button id="btn-hide" class="icon-btn" title="隐藏界面 (H)">👁️ 隐藏UI</button>
+      <button id="btn-fullscreen" class="icon-btn" title="全屏 (F)">⛶ 全屏</button>
+    </div>
+
+    <!-- 摄像头画中画小窗 -->
+    <div id="pip" class="pip hidden">
+      <div class="pip-video-wrap">
+        <video id="cam-video" playsinline muted autoplay></video>
+        <canvas id="cam-overlay"></canvas>
+        <div id="cam-off" class="cam-off">摄像头未开启</div>
+      </div>
+      <div class="pip-bar">
+        <span id="cam-dot" class="dot idle"></span>
+        <span id="gesture-status">准备中</span>
+      </div>
+      <button id="btn-cam-retry" class="pip-retry hidden">重新开启摄像头</button>
+    </div>
+
+    <!-- 底部控制栏 -->
+    <nav id="dock" class="dock ui-layer">
+      <button id="btn-bloom" class="dock-btn accent">🌸 绽放</button>
+      <button id="btn-snow" class="dock-btn">❄️ 大雪</button>
+      <button id="btn-theme" class="dock-btn">🎨 配色</button>
+      <button id="btn-heart" class="dock-btn">🫰 比心</button>
+      <button id="btn-upload" class="dock-btn">🖼️ 传照片</button>
+      <button id="btn-music" class="dock-btn">🎵 音乐</button>
+      <input id="file-input" type="file" accept="image/*" multiple hidden />
+    </nav>
+
+    <div class="hint-bar ui-layer">拖拽旋转 · 滚轮缩放 · 点击照片放大 · 空格切换绽放 · H 隐藏界面</div>
+
+    <!-- 祝福横幅 -->
+    <div id="blessing" class="blessing">
+      <div class="blessing-text">MERRY CHRISTMAS</div>
+      <div class="blessing-sub">愿你被这个冬天的温柔与星光包围 ✨</div>
+    </div>
+
+    <!-- 当前放大照片的说明 -->
+    <div id="photo-caption" class="photo-caption hidden">松手或再次点击照片放回</div>
+
+  </body>
+</html>
