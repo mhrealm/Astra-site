@@ -102,29 +102,111 @@ export class GestureController {
     this.absentFrames = 0;
   }
 
-  async initModel() {
-    if (this.landmarker) return;
-    this.onStatus('loading', '正在加载手势模型…');
-    const wasmUrl = new URL('./wasm', document.baseURI).href;
-    const modelUrl = new URL('./models/hand_landmarker.task', document.baseURI).href;
-    const vision = await FilesetResolver.forVisionTasks(wasmUrl);
-    try {
-      this.landmarker = await HandLandmarker.createFromOptions(vision, {
-        baseOptions: { modelAssetPath: modelUrl, delegate: 'GPU' },
-        runningMode: 'VIDEO',
-        numHands: 1,
-        minHandDetectionConfidence: 0.5,
-        minHandPresenceConfidence: 0.5,
-        minTrackingConfidence: 0.5,
+  async initModel(onProgress) {
+    if (this.landmarker) {
+      onProgress?.(1, 'done');
+      return;
+    }
+    if (!this._progressCbs) this._progressCbs = new Set();
+    if (onProgress) this._progressCbs.add(onProgress);
+    const notify = (ratio, stage) => {
+      if (!this._progressCbs) return;
+      this._progressCbs.forEach((cb) => {
+        try { cb(ratio, stage); } catch (e) { /* ignore */ }
       });
-    } catch (err) {
-      console.warn('GPU 加速加载失败，回退 CPU：', err);
-      this.landmarker = await HandLandmarker.createFromOptions(vision, {
-        baseOptions: { modelAssetPath: modelUrl, delegate: 'CPU' },
-        runningMode: 'VIDEO',
-        numHands: 1,
+    };
+    if (!this._modelPromise) {
+      this._modelPromise = this._createModel(notify).catch((err) => {
+        this._modelPromise = null;
+        throw err;
       });
     }
+    try {
+      await this._modelPromise;
+    } finally {
+      if (onProgress) this._progressCbs.delete(onProgress);
+    }
+  }
+
+  async _fetchModelBuffer(url) {
+    // 固定模型未压缩体积约 7.46 MiB；即使服务器返回 gzip 压缩流，解压后的字节数也按它估算进度
+    const EXPECTED_BYTES = 7819105;
+    const res = await fetch(url, { cache: 'force-cache' });
+    if (!res.ok) throw new Error(`手势模型下载失败（HTTP ${res.status}）`);
+    if (!res.body) {
+      const buf = await res.arrayBuffer();
+      return new Uint8Array(buf);
+    }
+    const reader = res.body.getReader();
+    const chunks = [];
+    let loaded = 0;
+    let lastNotify = 0;
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      chunks.push(value);
+      loaded += value.byteLength;
+      const now = performance.now();
+      if (now - lastNotify > 120 || loaded >= EXPECTED_BYTES) {
+        lastNotify = now;
+        this._emitProgress(loaded / EXPECTED_BYTES);
+      }
+    }
+    const out = new Uint8Array(loaded);
+    let offset = 0;
+    for (const c of chunks) {
+      out.set(c, offset);
+      offset += c.byteLength;
+    }
+    return out;
+  }
+
+  _emitProgress(ratio) {
+    if (this._onModelProgress) this._onModelProgress(Math.min(1, Math.max(0, ratio)));
+  }
+
+  async _createModel(notify) {
+    this._onModelProgress = (r) => notify(r, 'download');
+    this.onStatus('loading', '正在下载手势模型…');
+    notify(0, 'download');
+    const wasmUrl = new URL('./wasm', document.baseURI).href;
+    const modelUrl = new URL('./models/hand_landmarker.task', document.baseURI).href;
+
+    // 并行下载 Wasm 运行库和模型文件，避免原来串行等待两份大文件
+    const visionPromise = FilesetResolver.forVisionTasks(wasmUrl);
+    const modelBufferPromise = this._fetchModelBuffer(modelUrl);
+    const [vision, modelBuffer] = await Promise.all([visionPromise, modelBufferPromise]);
+
+    notify(1, 'init');
+    this._onModelProgress = null;
+    this.onStatus('loading', '正在初始化手势识别引擎…');
+
+    const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || window.innerWidth < 768;
+    const baseOpts = {
+      runningMode: 'VIDEO',
+      numHands: 1,
+      minHandDetectionConfidence: 0.5,
+      minHandPresenceConfidence: 0.5,
+      minTrackingConfidence: 0.5,
+    };
+
+    // 手机端优先 CPU：避免 iOS / 微信 WebView 的 WebGL2 delegate 卡死或与 Three.js 抢占 WebGL 上下文
+    const delegates = isMobile ? ['CPU', 'GPU'] : ['GPU', 'CPU'];
+    let lastErr = null;
+    for (const delegate of delegates) {
+      try {
+        this.landmarker = await HandLandmarker.createFromOptions(vision, {
+          ...baseOpts,
+          baseOptions: { modelAssetBuffer: modelBuffer, delegate },
+        });
+        this.delegate = delegate;
+        return;
+      } catch (err) {
+        lastErr = err;
+        console.warn(`${delegate} 初始化失败，尝试下一种方式：`, err);
+      }
+    }
+    throw lastErr || new Error('手势引擎初始化失败');
   }
 
   async startCamera() {
@@ -156,7 +238,7 @@ export class GestureController {
     if (!this.enabled || !this.landmarker || !this.cameraOn) return;
     if (this.video.readyState < 2 || this.video.currentTime === this.lastVideoTime) return;
     // 限制在约 30fps 检测
-    if (nowMs - this.lastDetectTime < 30) return;
+    if (nowMs - this.lastDetectTime < (this.delegate === 'CPU' ? 40 : 30)) return;
     this.lastDetectTime = nowMs;
     this.lastVideoTime = this.video.currentTime;
 

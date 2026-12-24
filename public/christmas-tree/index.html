@@ -4,8 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>极光圣诞 · 手势粒子圣诞树</title>
-    <script type="module" crossorigin src="./assets/index-Mqb13E3t.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-ml-g1spp.css">
+    <script type="module" crossorigin src="./assets/index-CxZVsqdO.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DSaFGPGy.css">
   </head>
   <body>
     <div id="app"></div>
@@ -19,17 +19,21 @@
         <div class="welcome-gestures">
           <div><span>✊</span>握拳 · 聚合</div>
           <div><span>🖐️</span>张手 · 绽放</div>
-          <div><span>👌</span>OK捏合 · 抓照片</div>
+          <div><span>👌</span>OK · 抓照片</div>
           <div><span>🫰</span>比心 · 爱心雨</div>
           <div><span>☝️</span>食指 · 换配色</div>
-          <div><span>✌️</span>剪刀 · 大雪纷飞</div>
+          <div><span>✌️</span>剪刀 · 下大雪</div>
         </div>
         <div class="welcome-actions">
-          <button id="btn-start-cam" class="btn-primary">✨ 开启摄像头 · 手势唤醒</button>
+          <button id="btn-start-cam" class="btn-primary">
+            <i id="model-progress-bar" class="btn-progress-fill"></i>
+            <span id="btn-start-cam-label">✨ 开启摄像头 · 手势唤醒</span>
+          </button>
           <button id="btn-start-mouse" class="btn-ghost">🖱️ 先用鼠标 / 触屏体验</button>
         </div>
-        <p class="privacy-note">🔒 摄像头画面仅在你的浏览器本地实时分析，不会上传任何服务器</p>
+        <p class="privacy-note">🔒 画面仅在本地实时分析，不上传任何服务器</p>
         <div id="welcome-status" class="welcome-status"></div>
+        <p id="wechat-tip" class="wechat-tip hidden">微信内如无法开启摄像头，可点右上角 ··· 选择「在 Safari 打开」</p>
       </div>
     </div>
 

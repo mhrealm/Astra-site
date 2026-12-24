@@ -113,6 +113,8 @@ canvas.webgl:active {
   gap: 10px;
 }
 .btn-primary {
+  position: relative;
+  overflow: hidden;
   padding: 14px 20px;
   border: none;
   border-radius: 14px;
@@ -130,8 +132,27 @@ canvas.webgl:active {
   transform: translateY(-1px);
 }
 .btn-primary:disabled {
-  opacity: 0.6;
-  cursor: wait;
+  opacity: 0.92;
+  cursor: progress;
+}
+.btn-primary > span {
+  position: relative;
+  z-index: 1;
+}
+.btn-progress-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 0%;
+  background: rgba(255, 255, 255, 0.42);
+  transition: width 0.2s ease;
+}
+.wechat-tip {
+  margin-top: 8px;
+  font-size: 11px;
+  line-height: 1.5;
+  color: #8ee3ff;
 }
 .btn-ghost {
   padding: 11px 20px;
@@ -429,6 +450,40 @@ body.ui-hidden .dock {
   .gesture-card {
     display: none;
   }
+  .welcome-card {
+    width: 92vw;
+    padding: 24px 16px 18px;
+    border-radius: 22px;
+    max-height: 88svh;
+    overflow-y: auto;
+  }
+  .welcome-badge {
+    font-size: 11px;
+    letter-spacing: 2px;
+  }
+  .welcome h1 {
+    font-size: 30px;
+    letter-spacing: 2px;
+  }
+  .welcome-sub {
+    font-size: 13px;
+  }
+  .welcome-gestures {
+    gap: 8px;
+    margin: 18px 0;
+  }
+  .welcome-gestures div {
+    font-size: 11px;
+    white-space: nowrap;
+    padding: 9px 2px;
+  }
+  .welcome-gestures span {
+    font-size: 22px;
+  }
+  .btn-primary {
+    font-size: 14px;
+    letter-spacing: 0;
+  }
   .dock {
     max-width: 96vw;
     overflow-x: auto;
@@ -449,5 +504,55 @@ body.ui-hidden .dock {
   }
   .hint-bar {
     display: none;
+  }
+  .hud-top {
+    top: 18px;
+    left: 14px;
+  }
+  .brand-title {
+    font-size: 13px;
+    letter-spacing: 1px;
+  }
+  .brand-sub {
+    font-size: 10px;
+    letter-spacing: 1px;
+  }
+  .hud-tr {
+    top: 16px;
+    right: 12px;
+    gap: 5px;
+  }
+  .icon-btn {
+    padding: 7px 8px;
+    font-size: 11px;
+  }
+  .dock {
+    gap: 5px;
+    padding: 6px;
+  }
+  .hud-top {
+    top: 18px;
+    left: 14px;
+  }
+  .brand-title {
+    font-size: 13px;
+    letter-spacing: 1px;
+  }
+  .brand-sub {
+    font-size: 10px;
+    letter-spacing: 1px;
+  }
+  .hud-tr {
+    top: 16px;
+    right: 12px;
+    gap: 5px;
+  }
+  .icon-btn {
+    padding: 7px 8px;
+    font-size: 11px;
+  }
+  .dock {
+    gap: 5px;
+    padding: 6px;
   }
 }

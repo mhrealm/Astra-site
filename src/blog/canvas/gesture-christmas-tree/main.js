@@ -115,30 +115,56 @@ const gesture = new GestureController({
 });
 let lastPalm = null;
 
-async function enableGestureMode() {
+function setStartBtnProgress(ratio, text) {
+  const bar = $('model-progress-bar');
+  const label = $('btn-start-cam-label');
+  if (bar) bar.style.width = `${Math.round(Math.max(0, Math.min(1, ratio)) * 100)}%`;
+  if (label && text) label.textContent = text;
+}
+
+function resetStartBtn() {
+  setStartBtnProgress(0, '');
+  const label = $('btn-start-cam-label');
+  if (label) label.textContent = '✨ 开启摄像头 · 手势唤醒';
+}
+
+let enablingPromise = null;
+async function enableGestureMode(onProgress) {
   $('pip').classList.remove('hidden');
-  try {
-    await gesture.initModel();
-    $('welcome-status').textContent = '正在请求摄像头权限…';
-    await gesture.startCamera();
-    $('btn-cam').textContent = '📷 手势已开';
-    $('btn-cam').classList.add('active');
-    $('btn-cam-retry').classList.add('hidden');
-    gesture.onStatus('idle', '请把手放到镜头前');
-    return true;
-  } catch (err) {
-    console.error(err);
-    const msg =
-      err && err.name === 'NotAllowedError'
-        ? '摄像头权限被拒绝，请在浏览器地址栏允许摄像头权限后重试'
-        : err && err.name === 'NotFoundError'
-          ? '没有找到摄像头设备，可先使用鼠标/触屏体验'
-          : `摄像头开启失败：${err.message || err}`;
-    $('welcome-status').textContent = msg;
-    gesture.onStatus('error', '摄像头不可用');
-    $('btn-cam-retry').classList.remove('hidden');
-    return false;
+  if (!enablingPromise) {
+    enablingPromise = (async () => {
+      // 关键：在任何 await 之前同步调用 getUserMedia，保住 iOS / 微信要求的用户手势激活态
+      const cameraPromise = gesture.startCamera().catch((err) => {
+        err.stage = 'camera';
+        throw err;
+      });
+      try {
+        await gesture.initModel(onProgress);
+      } catch (modelErr) {
+        modelErr.stage = 'model';
+        gesture.stop();
+        throw modelErr;
+      }
+      await cameraPromise;
+      return true;
+    })().finally(() => {
+      enablingPromise = null;
+    });
   }
+  return enablingPromise;
+}
+
+function formatEnableError(err) {
+  if (err && err.stage === 'model') {
+    return `手势模型加载失败：${err.message || '网络超时'}，可点下方鼠标模式进入或重试`;
+  }
+  if (err && err.name === 'NotAllowedError') {
+    return '摄像头权限被拒绝：可在浏览器设置中允许摄像头，或先用鼠标/触屏体验';
+  }
+  if (err && err.name === 'NotFoundError') {
+    return '没有找到摄像头设备，可先使用鼠标/触屏体验';
+  }
+  return `摄像头开启失败：${(err && err.message) || err}，可先用鼠标/触屏体验`;
 }
 
 function dismissWelcome() {
@@ -149,25 +175,63 @@ function dismissWelcome() {
 
 $('btn-start-cam').addEventListener('click', async () => {
   const btn = $('btn-start-cam');
+  if (enablingPromise) return;
   btn.disabled = true;
-  btn.textContent = '⏳ 正在准备手势模型…';
-  const ok = await enableGestureMode();
-  btn.disabled = false;
-  btn.textContent = '✨ 开启摄像头 · 手势唤醒';
-  if (ok) {
-    dismissWelcome();
-  } else {
-    btn.textContent = '🔄 重试开启摄像头';
+  setStartBtnProgress(0, '⏳ 正在准备手势模型…');
+  $('welcome-status').textContent = '模型正在下载中；也可以点下方「先用鼠标 / 触屏体验」直接进入画面';
+  try {
+    const ok = await enableGestureMode((ratio, stage) => {
+      if (stage === 'download') {
+        const pct = Math.min(99, Math.round(ratio * 100));
+        setStartBtnProgress(ratio * 0.9, `⏳ 正在加载模型 ${pct}%`);
+        $('welcome-status').textContent = `正在下载手势模型 ${pct}%（完成后自动开启摄像头）`;
+      } else {
+        setStartBtnProgress(1, '✨ 正在初始化识别引擎…');
+        $('welcome-status').textContent = '模型已就绪，正在初始化引擎并开启摄像头…';
+      }
+    });
+    btn.disabled = false;
+    resetStartBtn();
+    if (ok) {
+      $('btn-cam').textContent = '📷 手势已开';
+      $('btn-cam').classList.add('active');
+      $('btn-cam-retry').classList.add('hidden');
+      gesture.onStatus('idle', '请把手放到镜头前');
+      $('welcome-status').textContent = '';
+      dismissWelcome();
+    }
+  } catch (err) {
+    console.error(err);
+    btn.disabled = false;
+    resetStartBtn();
+    $('welcome-status').textContent = formatEnableError(err);
   }
 });
 
 $('btn-start-mouse').addEventListener('click', () => {
   dismissWelcome();
-  // 后台静默预加载手势模型，稍后开启摄像头秒开
+  // 后台继续静默加载模型，之后点「开启手势」可以秒开
   gesture.initModel().catch(() => {});
 });
 
-$('btn-cam').addEventListener('click', async () => {
+async function safeEnableGestureMode() {
+  try {
+    const ok = await enableGestureMode();
+    if (ok) {
+      $('btn-cam').textContent = '📷 手势已开';
+      $('btn-cam').classList.add('active');
+      $('btn-cam-retry').classList.add('hidden');
+      gesture.onStatus('idle', '请把手放到镜头前');
+    }
+  } catch (err) {
+    console.error(err);
+    $('welcome-status').textContent = formatEnableError(err);
+    gesture.onStatus('error', formatEnableError(err));
+    $('btn-cam-retry').classList.remove('hidden');
+  }
+}
+
+$('btn-cam').addEventListener('click', () => {
   if (gesture.cameraOn) {
     gesture.stop();
     $('cam-video').srcObject = null;
@@ -176,11 +240,11 @@ $('btn-cam').addEventListener('click', async () => {
     $('btn-cam').classList.remove('active');
     gesture.onStatus('idle', '手势已暂停');
   } else {
-    await enableGestureMode();
+    safeEnableGestureMode();
   }
 });
 
-$('btn-cam-retry').addEventListener('click', () => enableGestureMode());
+$('btn-cam-retry').addEventListener('click', () => safeEnableGestureMode());
 
 // ---------- 鼠标 / 触屏交互 ----------
 const dom = scene.renderer.domElement;
@@ -230,6 +294,19 @@ dom.addEventListener('wheel', (e) => {
   e.preventDefault();
   scene.zoomBy(e.deltaY * 0.012);
 }, { passive: false });
+
+// 页面加载后利用空闲时间后台预加载模型，减少点击按钮时的等待
+window.addEventListener('load', () => {
+  const conn = navigator.connection || {};
+  if (conn.saveData || /(^|-)2g$/.test(conn.effectiveType || '')) return;
+  setTimeout(() => gesture.initModel().catch(() => {}), 4000);
+});
+
+// 微信内置浏览器提示
+if (/MicroMessenger/i.test(navigator.userAgent)) {
+  const tip = $('wechat-tip');
+  if (tip) tip.classList.remove('hidden');
+}
 
 // ---------- 键盘快捷键 ----------
 function toggleFullscreen() {

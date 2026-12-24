@@ -224,6 +224,7 @@ export class ChristmasTreeScene {
     this.callbacks = callbacks;
     this.themeIndex = 0;
     this.theme = THEMES[0];
+    this.isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || window.innerWidth < 768;
 
     this.morph = 0; // 当前展开度
     this.morphTarget = 0; // 目标展开度
@@ -236,10 +237,12 @@ export class ChristmasTreeScene {
 
     this.orbitTheta = 0.35;
     this.orbitPhi = 1.28; // 与 y 轴夹角
-    this.orbitRadius = 18.5;
+    const baseR = Math.min(34, 18.5 * Math.max(1, 0.88 / (window.innerWidth / window.innerHeight)));
+    this.baseRadius = baseR;
+    this.orbitRadius = baseR;
     this.targetTheta = 0.35;
     this.targetPhi = 1.28;
-    this.targetRadius = 18.5;
+    this.targetRadius = baseR;
     this.lookTarget = new THREE.Vector3(0, 0.8, 0);
 
     this.photos = [];
@@ -267,7 +270,7 @@ export class ChristmasTreeScene {
 
   _initRenderer() {
     this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, this.isMobile ? 1.25 : 2));
     this.renderer.setSize(window.innerWidth, window.innerHeight);
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 0.95;
@@ -979,7 +982,7 @@ export class ChristmasTreeScene {
   }
 
   zoomBy(delta) {
-    this.targetRadius = THREE.MathUtils.clamp(this.targetRadius + delta, 10.5, 30);
+    this.targetRadius = THREE.MathUtils.clamp(this.targetRadius + delta, 10.5, 40);
   }
 
   resize() {
@@ -989,9 +992,15 @@ export class ChristmasTreeScene {
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(w, h);
     this.composer.setSize(w, h);
-    const pr = Math.min(window.devicePixelRatio, 2);
+    const pr = Math.min(window.devicePixelRatio, this.isMobile ? 1.25 : 2);
+    this.renderer.setPixelRatio(pr);
     this.foliageUniforms.uPixelRatio.value = pr;
     this.snowUniforms.uPixelRatio.value = pr;
+    const baseR = Math.min(34, 18.5 * Math.max(1, 0.88 / this.camera.aspect));
+    const ratio = baseR / (this.baseRadius || baseR);
+    this.targetRadius = THREE.MathUtils.clamp(this.targetRadius * ratio, 10.5, 40);
+    this.orbitRadius *= ratio;
+    this.baseRadius = baseR;
   }
 
   update() {
