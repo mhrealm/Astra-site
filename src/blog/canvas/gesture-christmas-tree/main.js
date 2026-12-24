@@ -65,12 +65,13 @@ const gesture = new GestureController({
   video: $('cam-video'),
   canvas: $('cam-overlay'),
   onStatus(type, text) {
+    if (type === 'error') scene.releasePhoto();
     $('gesture-status').textContent = text;
     const dot = $('cam-dot');
     dot.className = 'dot ' + (type === 'live' ? 'live' : type === 'error' ? 'err' : 'idle');
   },
   onStableGesture(prev, next) {
-    if (prev === 'pinch' && next !== 'pinch') {
+    if (next !== 'pinch' && scene.grabbedPhoto) {
       scene.releasePhoto();
     }
     if (next === 'open') {
@@ -233,6 +234,7 @@ async function safeEnableGestureMode() {
 
 $('btn-cam').addEventListener('click', () => {
   if (gesture.cameraOn) {
+    scene.releasePhoto();
     gesture.stop();
     $('cam-video').srcObject = null;
     $('cam-off').classList.remove('hidden');

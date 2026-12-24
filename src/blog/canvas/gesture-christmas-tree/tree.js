@@ -1116,10 +1116,12 @@ export class ChristmasTreeScene {
         void lookFrom;
         targetScale = 1 + this.morph * 0.22;
       }
-      p.pos.lerp(targetPos, 1 - Math.exp(-dt * 5));
+      const posRate = p === this.grabbedPhoto ? 5 : 7.5;
+      p.pos.lerp(targetPos, 1 - Math.exp(-dt * posRate));
       p.group.position.copy(p.pos);
       p.group.quaternion.slerp(targetQuat, 1 - Math.exp(-dt * 7));
-      p.scale += (targetScale - p.scale) * (1 - Math.exp(-dt * 6));
+      const scaleRate = p === this.grabbedPhoto ? 6 : 8;
+      p.scale += (targetScale - p.scale) * (1 - Math.exp(-dt * scaleRate));
       p.group.scale.setScalar(p.scale);
       const isGrabbed = p === this.grabbedPhoto;
       if (p._wasGrabbed !== isGrabbed) {

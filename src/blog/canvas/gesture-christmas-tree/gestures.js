@@ -258,11 +258,13 @@ export class GestureController {
       this.onFrame(info);
     } else {
       this.absentFrames++;
-      if (this.absentFrames > 8) {
+      if (this.absentFrames > 6) {
+        const prev = this.stable;
         this.stable = 'none';
         this.candidate = 'none';
         this.candidateCount = 0;
         this.onStatus('idle', '请把手放到镜头前');
+        if (prev !== 'none') this.onStableGesture(prev, 'none', null);
         this.onFrame(null);
       }
     }
